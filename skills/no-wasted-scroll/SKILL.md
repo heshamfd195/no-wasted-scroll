@@ -41,7 +41,8 @@ optional.
 If the page runs as a Claude artifact (the config's `artifact`, see step 7) it has a database: questions the user
 saved on the page (the **Requested reels** box on home, or Ask inside a reel) wait in
 collection `questions` (`text`, `at`, `status` waiting|made, `reel` asked on, "" for a new
-idea). Read them first with the artifact's db tools, say how many are waiting, and ask in
+idea). Read them first with `db_list` (the artifacts server's db tools; load them with
+ToolSearch if they are deferred), say how many are waiting, and ask in
 one AskUserQuestion: "Build the waiting questions first?" · "Pick some" · "Only my new
 idea". Say what this run targets and what stays waiting. Locally there is no queue: skip this.
 
@@ -122,7 +123,8 @@ Ask where, unless the user already said:
   voice input work on any device the user opens it on. If the config names an
   `artifact`, republish to that slug (pass its `read` as `shared_live`, and its title
   when public); after a first publish, save the new slug there. Then mark each question
-  this run answered: `{status: "made", made: [<reel ids>], madeAt: today}`.
+  this run answered with `db_write`, merging `{status: "made", made: [<reel ids>],
+  madeAt: today}`. On a shared page every `db_write` needs the same `shared_live` too.
 - **Static hosting** (GitHub Pages, Netlify): the same files; questions then stay off.
 
 ## 8. Report
