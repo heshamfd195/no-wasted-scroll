@@ -1,0 +1,111 @@
+{
+  "id": "llm-basics",
+  "topic": "How LLMs work",
+  "title": "How does an LLM work?",
+  "date": "2026-12-05",
+  "depth": 1,
+  "tags": [
+    "llm",
+    "next",
+    "token",
+    "predict"
+  ],
+  "needs": [],
+  "related": [
+    "llm-key-ideas"
+  ],
+  "arts": "arts/llm-basics.js",
+  "cover": 1,
+  "keys": [
+    "next",
+    "token",
+    "predict",
+    "weights",
+    "assistant"
+  ],
+  "scenes": [
+    {
+      "art": "b_hook",
+      "head": "How does an LLM work?",
+      "say": "ChatGPT, Claude, Gemini. They all run on one simple trick: guess the next word. Let's see how that becomes something that can write code and explain ideas."
+    },
+    {
+      "art": "b_next",
+      "num": 1,
+      "head": "It predicts the next word",
+      "say": "One. An LLM reads your text and predicts the most likely next word. The cat sat on the... mat. That's the whole job."
+    },
+    {
+      "art": "b_loop",
+      "num": 2,
+      "head": "One word at a time",
+      "say": "Two. Then it adds that word to the text, and predicts again. Word by word, the answer grows. That's why replies stream out."
+    },
+    {
+      "art": "b_tokens",
+      "num": 3,
+      "head": "Tokens, not words",
+      "say": "Three. It doesn't really see words. It sees tokens: small pieces of words. Unbelievable might be three tokens: un, believ, able."
+    },
+    {
+      "art": "b_train",
+      "num": 4,
+      "head": "Learned from huge text",
+      "say": "Four. To get good at guessing, it trained on a huge amount of text: books, websites, and code. Every wrong guess nudged billions of numbers inside it, called weights."
+    },
+    {
+      "art": "b_smart",
+      "num": 5,
+      "head": "Why it seems smart",
+      "say": "Five. To guess well, it had to learn grammar, facts, and patterns of reasoning. Predicting the next word, at that scale, starts to look like understanding."
+    },
+    {
+      "art": "b_assist",
+      "num": 6,
+      "head": "From completer to assistant",
+      "say": "Six. A raw model only continues text. Extra training on conversations, and on feedback from people, teaches it to answer helpfully."
+    },
+    {
+      "art": "b_outro",
+      "head": "Next: what's inside",
+      "say": "So, an LLM is a next-token predictor, trained on huge text, then taught to be an assistant. Next reel: the ideas inside it."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Large Language Models explained briefly",
+      "by": "3Blue1Brown",
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=LPZh9BOjkQs",
+      "why": "Visual next-word prediction, training and RLHF in eight minutes"
+    },
+    {
+      "title": "[1hr Talk] Intro to Large Language Models",
+      "by": "Andrej Karpathy",
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g",
+      "why": "Pretraining, weights and assistant fine-tuning explained for general audiences"
+    },
+    {
+      "title": "Large language models, explained with a minimum of math and jargon",
+      "by": "Timothy B. Lee and Sean Trott (Understanding AI)",
+      "kind": "article",
+      "url": "https://www.understandingai.org/p/large-language-models-explained-with",
+      "why": "Plain-language walk through word vectors, layers and next-word training"
+    },
+    {
+      "title": "Generative AI exists because of the transformer",
+      "by": "Financial Times Visual Storytelling Team",
+      "kind": "article",
+      "url": "https://ig.ft.com/generative-ai/",
+      "why": "Animated story of tokens and next-word guessing, no math"
+    },
+    {
+      "title": "What Is ChatGPT Doing … and Why Does It Work?",
+      "by": "Stephen Wolfram",
+      "kind": "article",
+      "url": "https://writings.stephenwolfram.com/2023/02/what-is-chatgpt-doing-and-why-does-it-work/",
+      "why": "Shows word probabilities and why prediction resembles understanding"
+    }
+  ]
+}

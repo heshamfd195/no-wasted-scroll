@@ -1,0 +1,13 @@
+{
+  "name": "no-wasted-scroll",
+  "version": "1.0.0",
+  "description": "Turn any idea into 1-minute explainer reels: a natural offline voice, sketches that draw themselves, rising depth, and the top 5 sources per reel. Scroll that teaches you something.",
+  "author": {
+    "name": "Hesham Fouad",
+    "url": "https://github.com/heshamfd195"
+  },
+  "homepage": "https://github.com/heshamfd195/no-wasted-scroll",
+  "repository": "https://github.com/heshamfd195/no-wasted-scroll",
+  "license": "MIT",
+  "keywords": ["learning", "reels", "explainer", "education", "kokoro", "text-to-speech", "skills"]
+}

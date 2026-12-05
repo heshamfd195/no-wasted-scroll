@@ -1,0 +1,18 @@
+{
+  "name": "no-wasted-scroll",
+  "owner": {
+    "name": "Hesham Fouad",
+    "url": "https://github.com/heshamfd195"
+  },
+  "metadata": {
+    "description": "no-wasted-scroll: turn any idea into short explainer reels."
+  },
+  "plugins": [
+    {
+      "name": "no-wasted-scroll",
+      "source": "./",
+      "description": "Turn any idea into 1-minute explainer reels with a voice and self-drawing sketches, deeper each step.",
+      "category": "learning"
+    }
+  ]
+}

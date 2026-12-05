@@ -1,0 +1,719 @@
+[
+ {
+  "id": "llm-basics",
+  "topic": "How LLMs work",
+  "title": "How does an LLM work?",
+  "date": "2026-12-05",
+  "depth": 1,
+  "tags": [
+   "llm",
+   "next",
+   "token",
+   "predict"
+  ],
+  "needs": [],
+  "related": [
+   "llm-key-ideas"
+  ],
+  "arts": "arts/llm-basics.js",
+  "cover": 1,
+  "keys": [
+   "next",
+   "token",
+   "predict",
+   "weights",
+   "assistant"
+  ],
+  "scenes": [
+   {
+    "art": "b_hook",
+    "head": "How does an LLM work?",
+    "say": "ChatGPT, Claude, Gemini. They all run on one simple trick: guess the next word. Let's see how that becomes something that can write code and explain ideas.",
+    "start": 0.3,
+    "dur": 9.963,
+    "captions": [
+     {
+      "t": 0.3,
+      "text": "ChatGPT,"
+     },
+     {
+      "t": 0.964,
+      "text": "Claude,"
+     },
+     {
+      "t": 1.573,
+      "text": "Gemini."
+     },
+     {
+      "t": 2.182,
+      "text": "They all run on one simple trick:"
+     },
+     {
+      "t": 4.23,
+      "text": "guess the next word."
+     },
+     {
+      "t": 5.558,
+      "text": "Let's see how that becomes"
+     },
+     {
+      "t": 7.219,
+      "text": "something that can write code"
+     },
+     {
+      "t": 9.045,
+      "text": "and explain ideas."
+     }
+    ]
+   },
+   {
+    "art": "b_next",
+    "num": 1,
+    "head": "It predicts the next word",
+    "say": "One. An LLM reads your text and predicts the most likely next word. The cat sat on the... mat. That's the whole job.",
+    "start": 10.713,
+    "dur": 7.04,
+    "captions": [
+     {
+      "t": 10.713,
+      "text": "One."
+     },
+     {
+      "t": 11.13,
+      "text": "An LLM reads your text"
+     },
+     {
+      "t": 12.486,
+      "text": "and predicts the most likely next word."
+     },
+     {
+      "t": 14.728,
+      "text": "The cat sat on the..."
+     },
+     {
+      "t": 16.032,
+      "text": "mat."
+     },
+     {
+      "t": 16.449,
+      "text": "That's the whole job."
+     }
+    ]
+   },
+   {
+    "art": "b_loop",
+    "num": 2,
+    "head": "One word at a time",
+    "say": "Two. Then it adds that word to the text, and predicts again. Word by word, the answer grows. That's why replies stream out.",
+    "start": 18.203,
+    "dur": 6.869,
+    "captions": [
+     {
+      "t": 18.203,
+      "text": "Two."
+     },
+     {
+      "t": 18.582,
+      "text": "Then it adds that word"
+     },
+     {
+      "t": 19.813,
+      "text": "to the text,"
+     },
+     {
+      "t": 20.571,
+      "text": "and predicts again."
+     },
+     {
+      "t": 21.661,
+      "text": "Word by word,"
+     },
+     {
+      "t": 22.466,
+      "text": "the answer grows."
+     },
+     {
+      "t": 23.461,
+      "text": "That's why replies stream out."
+     }
+    ]
+   },
+   {
+    "art": "b_tokens",
+    "num": 3,
+    "head": "Tokens, not words",
+    "say": "Three. It doesn't really see words. It sees tokens: small pieces of words. Unbelievable might be three tokens: un, believ, able.",
+    "start": 25.522,
+    "dur": 8.277,
+    "captions": [
+     {
+      "t": 25.522,
+      "text": "Three."
+     },
+     {
+      "t": 26.063,
+      "text": "It doesn't really see words."
+     },
+     {
+      "t": 27.794,
+      "text": "It sees tokens:"
+     },
+     {
+      "t": 28.822,
+      "text": "small pieces of words."
+     },
+     {
+      "t": 30.229,
+      "text": "Unbelievable might be three tokens:"
+     },
+     {
+      "t": 32.339,
+      "text": "un,"
+     },
+     {
+      "t": 32.717,
+      "text": "believ,"
+     },
+     {
+      "t": 33.312,
+      "text": "able."
+     }
+    ]
+   },
+   {
+    "art": "b_train",
+    "num": 4,
+    "head": "Learned from huge text",
+    "say": "Four. To get good at guessing, it trained on a huge amount of text: books, websites, and code. Every wrong guess nudged billions of numbers inside it, called weights.",
+    "start": 34.249,
+    "dur": 9.749,
+    "captions": [
+     {
+      "t": 34.249,
+      "text": "Four."
+     },
+     {
+      "t": 34.695,
+      "text": "To get good at guessing,"
+     },
+     {
+      "t": 36.08,
+      "text": "it trained on a huge"
+     },
+     {
+      "t": 37.268,
+      "text": "amount of text:"
+     },
+     {
+      "t": 38.208,
+      "text": "books,"
+     },
+     {
+      "t": 38.703,
+      "text": "websites,"
+     },
+     {
+      "t": 39.347,
+      "text": "and code."
+     },
+     {
+      "t": 39.99,
+      "text": "Every wrong guess nudged billions"
+     },
+     {
+      "t": 41.821,
+      "text": "of numbers inside it,"
+     },
+     {
+      "t": 43.058,
+      "text": "called weights."
+     }
+    ]
+   },
+   {
+    "art": "b_smart",
+    "num": 5,
+    "head": "Why it seems smart",
+    "say": "Five. To guess well, it had to learn grammar, facts, and patterns of reasoning. Predicting the next word, at that scale, starts to look like understanding.",
+    "start": 44.449,
+    "dur": 8.427,
+    "captions": [
+     {
+      "t": 44.449,
+      "text": "Five."
+     },
+     {
+      "t": 44.87,
+      "text": "To guess well,"
+     },
+     {
+      "t": 45.713,
+      "text": "it had to learn grammar,"
+     },
+     {
+      "t": 47.023,
+      "text": "facts,"
+     },
+     {
+      "t": 47.492,
+      "text": "and patterns of reasoning."
+     },
+     {
+      "t": 48.896,
+      "text": "Predicting the next word,"
+     },
+     {
+      "t": 50.254,
+      "text": "at that scale,"
+     },
+     {
+      "t": 51.096,
+      "text": "starts to look like understanding."
+     }
+    ]
+   },
+   {
+    "art": "b_assist",
+    "num": 6,
+    "head": "From completer to assistant",
+    "say": "Six. A raw model only continues text. Extra training on conversations, and on feedback from people, teaches it to answer helpfully.",
+    "start": 53.325,
+    "dur": 8.277,
+    "captions": [
+     {
+      "t": 53.325,
+      "text": "Six."
+     },
+     {
+      "t": 53.776,
+      "text": "A raw model only continues text."
+     },
+     {
+      "t": 55.803,
+      "text": "Extra training on conversations,"
+     },
+     {
+      "t": 57.83,
+      "text": "and on feedback from people,"
+     },
+     {
+      "t": 59.632,
+      "text": "teaches it to answer helpfully."
+     }
+    ]
+   },
+   {
+    "art": "b_outro",
+    "head": "Next: what's inside",
+    "say": "So, an LLM is a next-token predictor, trained on huge text, then taught to be an assistant. Next reel: the ideas inside it.",
+    "start": 62.053,
+    "dur": 8.363,
+    "captions": [
+     {
+      "t": 62.053,
+      "text": "So,"
+     },
+     {
+      "t": 62.465,
+      "text": "an LLM is a next-token predictor,"
+     },
+     {
+      "t": 64.644,
+      "text": "trained on huge text,"
+     },
+     {
+      "t": 66.116,
+      "text": "then taught to be an assistant."
+     },
+     {
+      "t": 68.177,
+      "text": "Next reel:"
+     },
+     {
+      "t": 69.002,
+      "text": "the ideas inside it."
+     }
+    ]
+   }
+  ],
+  "length": 70.87,
+  "audio": "audio/llm-basics.mp3",
+  "sources": [
+   {
+    "title": "Large Language Models explained briefly",
+    "by": "3Blue1Brown",
+    "kind": "video",
+    "url": "https://www.youtube.com/watch?v=LPZh9BOjkQs",
+    "why": "Visual next-word prediction, training and RLHF in eight minutes"
+   },
+   {
+    "title": "[1hr Talk] Intro to Large Language Models",
+    "by": "Andrej Karpathy",
+    "kind": "video",
+    "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g",
+    "why": "Pretraining, weights and assistant fine-tuning explained for general audiences"
+   },
+   {
+    "title": "Large language models, explained with a minimum of math and jargon",
+    "by": "Timothy B. Lee and Sean Trott (Understanding AI)",
+    "kind": "article",
+    "url": "https://www.understandingai.org/p/large-language-models-explained-with",
+    "why": "Plain-language walk through word vectors, layers and next-word training"
+   },
+   {
+    "title": "Generative AI exists because of the transformer",
+    "by": "Financial Times Visual Storytelling Team",
+    "kind": "article",
+    "url": "https://ig.ft.com/generative-ai/",
+    "why": "Animated story of tokens and next-word guessing, no math"
+   },
+   {
+    "title": "What Is ChatGPT Doing … and Why Does It Work?",
+    "by": "Stephen Wolfram",
+    "kind": "article",
+    "url": "https://writings.stephenwolfram.com/2023/02/what-is-chatgpt-doing-and-why-does-it-work/",
+    "why": "Shows word probabilities and why prediction resembles understanding"
+   }
+  ]
+ },
+ {
+  "id": "nws-why",
+  "topic": "No Wasted Scroll",
+  "title": "Make your scroll count",
+  "date": "2026-12-05",
+  "depth": 1,
+  "tags": [
+   "learning",
+   "habit",
+   "reels",
+   "multimedia"
+  ],
+  "needs": [],
+  "related": [
+   "llm-basics"
+  ],
+  "arts": "arts/nws-why.js",
+  "cover": 2,
+  "keys": [
+   "habit",
+   "pictures",
+   "depth",
+   "sources",
+   "eighteen",
+   "reel"
+  ],
+  "scenes": [
+   {
+    "art": "w_hook",
+    "head": "Make your scroll count",
+    "say": "You already scroll every day. What if every swipe taught you something real, in about a minute?",
+    "start": 0.3,
+    "dur": 4.843,
+    "captions": [
+     {
+      "t": 0.3,
+      "text": "You already scroll every day."
+     },
+     {
+      "t": 1.78,
+      "text": "What if every swipe taught"
+     },
+     {
+      "t": 3.125,
+      "text": "you something real,"
+     },
+     {
+      "t": 4.156,
+      "text": "in about a minute?"
+     }
+    ]
+   },
+   {
+    "art": "w_time",
+    "num": 1,
+    "head": "The habit is already there",
+    "say": "One. Around the world, people spend over two hours a day on social media, on average. What do you still remember from yesterday's feed? Keep the habit. Change what's in it.",
+    "start": 5.593,
+    "dur": 9.579,
+    "captions": [
+     {
+      "t": 5.593,
+      "text": "One."
+     },
+     {
+      "t": 5.976,
+      "text": "Around the world,"
+     },
+     {
+      "t": 6.982,
+      "text": "people spend over two hours"
+     },
+     {
+      "t": 8.466,
+      "text": "a day on social media,"
+     },
+     {
+      "t": 9.711,
+      "text": "on average."
+     },
+     {
+      "t": 10.43,
+      "text": "What do you still remember"
+     },
+     {
+      "t": 11.867,
+      "text": "from yesterday's feed?"
+     },
+     {
+      "t": 13.112,
+      "text": "Keep the habit."
+     },
+     {
+      "t": 14.022,
+      "text": "Change what's in it."
+     }
+    ]
+   },
+   {
+    "art": "w_pictures",
+    "num": 2,
+    "head": "Words plus pictures stick",
+    "say": "Two. Research by Richard Mayer found that people learn better from words and pictures than from words alone. So every reel talks while a sketch draws itself, in step with the voice.",
+    "start": 15.621,
+    "dur": 10.432,
+    "captions": [
+     {
+      "t": 15.621,
+      "text": "Two."
+     },
+     {
+      "t": 16.032,
+      "text": "Research by Richard Mayer found"
+     },
+     {
+      "t": 17.831,
+      "text": "that people learn better from"
+     },
+     {
+      "t": 19.527,
+      "text": "words and pictures than from words alone."
+     },
+     {
+      "t": 21.839,
+      "text": "So every reel talks while"
+     },
+     {
+      "t": 23.33,
+      "text": "a sketch draws itself,"
+     },
+     {
+      "t": 24.666,
+      "text": "in step with the voice."
+     }
+    ]
+   },
+   {
+    "art": "w_depth",
+    "num": 3,
+    "head": "Short, but as deep as you like",
+    "say": "Three. Each reel is about a minute, but it has a depth. Depth one is first contact. Then go deeper, step by step, with no ceiling. Or go sideways to a neighbouring idea.",
+    "start": 26.503,
+    "dur": 10.261,
+    "captions": [
+     {
+      "t": 26.503,
+      "text": "Three."
+     },
+     {
+      "t": 27.032,
+      "text": "Each reel is about a minute,"
+     },
+     {
+      "t": 28.725,
+      "text": "but it has a depth."
+     },
+     {
+      "t": 29.941,
+      "text": "Depth one is first contact."
+     },
+     {
+      "t": 31.581,
+      "text": "Then go deeper,"
+     },
+     {
+      "t": 32.586,
+      "text": "step by step,"
+     },
+     {
+      "t": 33.485,
+      "text": "with no ceiling."
+     },
+     {
+      "t": 34.543,
+      "text": "Or go sideways to a neighbouring idea."
+     }
+    ]
+   },
+   {
+    "art": "w_case",
+    "num": 4,
+    "head": "Case study: one day, eighteen reels",
+    "say": "Four. A real case. On its first day, its maker built eighteen reels across five topics, from how an LLM works up to research level, to how LinkedIn built Kafka. Even on a day with no mood to study, one more reel still gets watched.",
+    "start": 37.215,
+    "dur": 14.549,
+    "captions": [
+     {
+      "t": 37.215,
+      "text": "Four."
+     },
+     {
+      "t": 37.709,
+      "text": "A real case."
+     },
+     {
+      "t": 38.587,
+      "text": "On its first day,"
+     },
+     {
+      "t": 39.74,
+      "text": "its maker built eighteen reels"
+     },
+     {
+      "t": 41.607,
+      "text": "across five topics,"
+     },
+     {
+      "t": 42.87,
+      "text": "from how an LLM works"
+     },
+     {
+      "t": 44.242,
+      "text": "up to research level,"
+     },
+     {
+      "t": 45.615,
+      "text": "to how LinkedIn built Kafka."
+     },
+     {
+      "t": 47.372,
+      "text": "Even on a day with"
+     },
+     {
+      "t": 48.58,
+      "text": "no mood to study,"
+     },
+     {
+      "t": 49.733,
+      "text": "one more reel still gets watched."
+     }
+    ]
+   },
+   {
+    "art": "w_trust",
+    "num": 5,
+    "head": "Every reel shows its sources",
+    "say": "Five. Every reel lists its top five sources, videos and articles, so you can check it and go further. And any question you ask can become the next reel.",
+    "start": 52.214,
+    "dur": 9.088,
+    "captions": [
+     {
+      "t": 52.214,
+      "text": "Five."
+     },
+     {
+      "t": 52.684,
+      "text": "Every reel lists its top five sources,"
+     },
+     {
+      "t": 54.878,
+      "text": "videos and articles,"
+     },
+     {
+      "t": 56.131,
+      "text": "so you can check it"
+     },
+     {
+      "t": 57.333,
+      "text": "and go further."
+     },
+     {
+      "t": 58.325,
+      "text": "And any question you ask"
+     },
+     {
+      "t": 59.787,
+      "text": "can become the next reel."
+     }
+    ]
+   },
+   {
+    "art": "w_outro",
+    "head": "Your turn",
+    "say": "So swap one scroll for one reel. Type slash no wasted scroll, then anything you're curious about. Start right here: how does an LLM work?",
+    "start": 61.752,
+    "dur": 8.32,
+    "captions": [
+     {
+      "t": 61.752,
+      "text": "So swap one scroll for one reel."
+     },
+     {
+      "t": 63.71,
+      "text": "Type slash no wasted scroll,"
+     },
+     {
+      "t": 65.45,
+      "text": "then anything you're curious about."
+     },
+     {
+      "t": 67.571,
+      "text": "Start right here:"
+     },
+     {
+      "t": 68.713,
+      "text": "how does an LLM work?"
+     }
+    ]
+   }
+  ],
+  "length": 70.52,
+  "audio": "audio/nws-why.mp3",
+  "sources": [
+   {
+    "title": "Research-Based Principles for Designing Multimedia Instruction",
+    "by": "Richard E. Mayer (APA Division 2)",
+    "kind": "paper",
+    "url": "https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-research-based-principles-for-designing-multimedia-instruction-mayer.pdf",
+    "why": "Mayer states the multimedia principle and its evidence, free PDF"
+   },
+   {
+    "title": "Digital 2025: Global Overview Report",
+    "by": "Simon Kemp, DataReportal (We Are Social, Meltwater)",
+    "kind": "article",
+    "url": "https://datareportal.com/reports/digital-2025-global-overview-report",
+    "why": "Source of the 2 h 21 min daily social media figure"
+   },
+   {
+    "title": "Research-based principles for multimedia learning",
+    "by": "Harvard University",
+    "kind": "video",
+    "url": "https://www.youtube.com/watch?v=AJ3wSf-ccXo",
+    "why": "Mayer himself presents the principles behind words plus pictures"
+   },
+   {
+    "title": "A live discussion with Richard E. Mayer on multimedia learning",
+    "by": "Media & Learning Association",
+    "kind": "video",
+    "url": "https://www.youtube.com/watch?v=7TX9Q0NKl20",
+    "why": "Recent Q&A with Mayer on applying multimedia learning today"
+   },
+   {
+    "title": "The Biggest Myth In Education",
+    "by": "Veritasium",
+    "kind": "video",
+    "url": "https://www.youtube.com/watch?v=rhgwIhB58PA",
+    "why": "Why words plus pictures help everyone, not just visual learners"
+   }
+  ]
+ }
+]

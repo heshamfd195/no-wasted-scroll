@@ -1,0 +1,106 @@
+{
+  "id": "nws-why",
+  "topic": "No Wasted Scroll",
+  "title": "Make your scroll count",
+  "date": "2026-12-05",
+  "depth": 1,
+  "tags": [
+    "learning",
+    "habit",
+    "reels",
+    "multimedia"
+  ],
+  "needs": [],
+  "related": [
+    "llm-basics"
+  ],
+  "arts": "arts/nws-why.js",
+  "cover": 2,
+  "keys": [
+    "habit",
+    "pictures",
+    "depth",
+    "sources",
+    "eighteen",
+    "reel"
+  ],
+  "scenes": [
+    {
+      "art": "w_hook",
+      "head": "Make your scroll count",
+      "say": "You already scroll every day. What if every swipe taught you something real, in about a minute?"
+    },
+    {
+      "art": "w_time",
+      "num": 1,
+      "head": "The habit is already there",
+      "say": "One. Around the world, people spend over two hours a day on social media, on average. What do you still remember from yesterday's feed? Keep the habit. Change what's in it."
+    },
+    {
+      "art": "w_pictures",
+      "num": 2,
+      "head": "Words plus pictures stick",
+      "say": "Two. Research by Richard Mayer found that people learn better from words and pictures than from words alone. So every reel talks while a sketch draws itself, in step with the voice."
+    },
+    {
+      "art": "w_depth",
+      "num": 3,
+      "head": "Short, but as deep as you like",
+      "say": "Three. Each reel is about a minute, but it has a depth. Depth one is first contact. Then go deeper, step by step, with no ceiling. Or go sideways to a neighbouring idea."
+    },
+    {
+      "art": "w_case",
+      "num": 4,
+      "head": "Case study: one day, eighteen reels",
+      "say": "Four. A real case. On its first day, its maker built eighteen reels across five topics, from how an LLM works up to research level, to how LinkedIn built Kafka. Even on a day with no mood to study, one more reel still gets watched."
+    },
+    {
+      "art": "w_trust",
+      "num": 5,
+      "head": "Every reel shows its sources",
+      "say": "Five. Every reel lists its top five sources, videos and articles, so you can check it and go further. And any question you ask can become the next reel."
+    },
+    {
+      "art": "w_outro",
+      "head": "Your turn",
+      "say": "So swap one scroll for one reel. Type slash no wasted scroll, then anything you're curious about. Start right here: how does an LLM work?"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Research-Based Principles for Designing Multimedia Instruction",
+      "by": "Richard E. Mayer (APA Division 2)",
+      "kind": "paper",
+      "url": "https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-research-based-principles-for-designing-multimedia-instruction-mayer.pdf",
+      "why": "Mayer states the multimedia principle and its evidence, free PDF"
+    },
+    {
+      "title": "Digital 2025: Global Overview Report",
+      "by": "Simon Kemp, DataReportal (We Are Social, Meltwater)",
+      "kind": "article",
+      "url": "https://datareportal.com/reports/digital-2025-global-overview-report",
+      "why": "Source of the 2 h 21 min daily social media figure"
+    },
+    {
+      "title": "Research-based principles for multimedia learning",
+      "by": "Harvard University",
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=AJ3wSf-ccXo",
+      "why": "Mayer himself presents the principles behind words plus pictures"
+    },
+    {
+      "title": "A live discussion with Richard E. Mayer on multimedia learning",
+      "by": "Media & Learning Association",
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=7TX9Q0NKl20",
+      "why": "Recent Q&A with Mayer on applying multimedia learning today"
+    },
+    {
+      "title": "The Biggest Myth In Education",
+      "by": "Veritasium",
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=rhgwIhB58PA",
+      "why": "Why words plus pictures help everyone, not just visual learners"
+    }
+  ]
+}
