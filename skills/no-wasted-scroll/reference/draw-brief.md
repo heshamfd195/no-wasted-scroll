@@ -34,6 +34,8 @@ Rules:
   above it, captions and buttons below.
 - Each element appears when the narration says it (use the phrase times); everything has
   appeared before the scene ends.
+- The player already shows each scene's number in the headline: don't draw your own
+  numbered badge.
 - Rich but readable on a phone: labels ≤ 34 characters, text size ≥ 30, one clear focal
   drawing per scene, consistent colour meaning (amber = key idea, mint = good/right,
   coral = bad/wrong, sky = parts/things, dim = support). Hand-drawn feel, no clutter,
