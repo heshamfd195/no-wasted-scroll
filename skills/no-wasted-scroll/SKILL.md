@@ -10,12 +10,26 @@ is 60 to 90 seconds: a voice explains one idea while a sketch draws itself, with
 a depth number and five sources to go further. Keep what you tell the user short.
 
 Paths below: `$SKILL` is this skill's folder (the directory this file is in). `$REELS` is
-the user's reels folder: `reels/` in the current project unless they name another.
+the user's reels folder, found in this order: a folder the user names; `reels` in
+`~/.claude/no-wasted-scroll/config.json`; otherwise `reels/` in the current project.
+
+The config file keeps every run on one page, from any project:
+
+```json
+{"reels": "/abs/path/to/reels",
+ "artifact": {"slug": "<uuid>", "title": "No Wasted Scroll", "read": "public"}}
+```
+
+`artifact` is where step 7 republishes, so the phone link never changes. Both keys are
+optional.
 
 ## 0. First run: set up
 
 - If `$REELS/reels.json` does not exist, copy the player: `cp -R "$SKILL/player" "$REELS"`.
-  It comes with two sample reels (`nws-why`, why this exists, and `llm-basics`).
+  It comes with two sample reels (`nws-why`, why this exists, and `llm-basics`). With no
+  config file, offer once to save `$REELS` there so other projects use the same folder.
+- If `$REELS/index.html` is older than `$SKILL/player/index.html`, copy the newer player
+  over it (the player is one file; reels.json, src, audio and arts stay).
 - Voice: `python3 "$SKILL/scripts/setup_voice.py" --check` prints the Python to record
   with. If it exits 1, tell the user Kokoro needs a one-time install (about 120 MB) and,
   with their yes, run `python3 "$SKILL/scripts/setup_voice.py"`. Call that Python `$VPY`.
@@ -24,7 +38,7 @@ the user's reels folder: `reels/` in the current project unless they name anothe
 
 ## 1. Check saved questions, then ask what to make
 
-If the page runs as a Claude artifact (see step 7) it has a database: questions the user
+If the page runs as a Claude artifact (the config's `artifact`, see step 7) it has a database: questions the user
 saved on the page (the **Requested reels** box on home, or Ask inside a reel) wait in
 collection `questions` (`text`, `at`, `status` waiting|made, `reel` asked on, "" for a new
 idea). Read them first with the artifact's db tools, say how many are waiting, and ask in
@@ -105,8 +119,10 @@ Ask where, unless the user already said:
 - **Claude artifact**, if this session has the artifacts tools: publish the folder's files
   (index.html, reels.json, audio/, arts/; never `.work/`, `src/` or `_sheet.html`) and
   declare the db, user and dictation capabilities, so saved questions, view counts and
-  voice input work on any device the user opens it on. After publishing, mark each
-  question this run answered: `{status: "made", made: [<reel ids>], madeAt: today}`.
+  voice input work on any device the user opens it on. If the config names an
+  `artifact`, republish to that slug (pass its `read` as `shared_live`, and its title
+  when public); after a first publish, save the new slug there. Then mark each question
+  this run answered: `{status: "made", made: [<reel ids>], madeAt: today}`.
 - **Static hosting** (GitHub Pages, Netlify): the same files; questions then stay off.
 
 ## 8. Report
