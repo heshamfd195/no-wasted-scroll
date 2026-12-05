@@ -16,7 +16,7 @@ while [ "$(echo "$t < 18" | bc)" = 1 ]; do
   i=$((i+1)); t=$(echo "$t + 0.1" | bc)
   [ $((i % 8)) = 0 ] && wait
 done; wait
-ffmpeg -loglevel error -y -framerate 10 -i "$TMP/d%04d.png" -vf "scale=760:-1:flags=lanczos,split[x][y];[x]palettegen=max_colors=64[p];[y][p]paletteuse=dither=bayer:bayer_scale=4" -loop 0 ../depth-and-side.gif
+ffmpeg -loglevel error -y -framerate 10 -i "$TMP/d%04d.png" -vf "scale=760:-1:flags=lanczos,split[x][y];[x]palettegen=max_colors=64[p];[y][p]paletteuse=dither=bayer:bayer_scale=4" -loop 0 ../depth-and-side-abc.gif
 # pipeline.png
 shot pipeline.html 1260 420 ../pipeline.png
 rm -rf "$TMP"

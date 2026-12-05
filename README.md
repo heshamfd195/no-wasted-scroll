@@ -35,7 +35,7 @@ scene, with sub-agents working in parallel.
 
 ## 🪜 Depth and side
 
-<p align="center"><img src="assets/depth-and-side.gif" alt="A map of reels. Columns are topics A, B and C; rows are depth 1 to 5, then no ceiling. A you marker goes deeper from A1 to A3, sideways to a side idea at the same depth and on to B3, back up to B2, sideways to C2, and down to a dashed card: not made yet, ask for it."></p>
+<p align="center"><img src="assets/depth-and-side-abc.gif" alt="A map of reels. Columns are topics A, B and C; rows are depth 1 to 5, then no ceiling. A you marker goes deeper from A1 to A3, sideways to a side idea at the same depth and on to B3, back up to B2, sideways to C2, and down to a dashed card: not made yet, ask for it."></p>
 
 Every reel has a **depth** number. Depth 1 is first contact, and every level after it
 builds on the one before. Each reel can take you three ways:
