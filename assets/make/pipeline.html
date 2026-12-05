@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- Source of assets/pipeline.png (assets/make/capture.sh). -->
+<html lang="en"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Inter:wght@600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+<style>html,body{margin:0;background:#0c0d10}svg{display:block}</style></head>
+<body><svg id="s" width="1260" height="420" viewBox="0 0 1260 420"></svg>
+<script>
+const C = {ink: "#f3efe6", dim: "#9aa0aa", amber: "#ffb020", mint: "#7ee0b0", sky: "#7cc6ff", coral: "#ff6b57"};
+const svg = document.getElementById("s"), NS = "http://www.w3.org/2000/svg", rc = rough.svg(svg);
+let seed = 3;
+const o = x => ({roughness: 1.3, bowing: 1, strokeWidth: 4, seed: ++seed, ...x});
+const add = n => (svg.appendChild(n), n);
+function text(x, y, s, size, col, font = "Inter", weight = 600) {
+  const e = document.createElementNS(NS, "text");
+  Object.entries({x, y, fill: col, "font-size": size, "font-family": font, "font-weight": weight, "text-anchor": "middle"}).forEach(([k, v]) => e.setAttribute(k, v));
+  e.textContent = s; return add(e);
+}
+const steps = [
+  ["Idea", "any question", C.amber, (x, y) => {       // bulb
+    add(rc.circle(x, y - 12, 74, o({stroke: C.amber, fill: C.amber, fillStyle: "hachure", hachureGap: 9})));
+    add(rc.rectangle(x - 16, y + 26, 32, 22, o({stroke: C.amber})));
+    [[-58, -12, -44, -12], [44, -12, 58, -12]].forEach(([a, b, c, d]) => add(rc.line(x + a, y + b, x + c, y + d, o({stroke: C.amber}))));
+    add(rc.line(x, y - 66, x, y - 54, o({stroke: C.amber})));
+  }],
+  ["Script", "fact-checked", C.sky, (x, y) => {       // page
+    add(rc.rectangle(x - 40, y - 52, 80, 104, o({stroke: C.sky})));
+    for (let i = 0; i < 4; i++) add(rc.line(x - 26, y - 30 + i * 20, x + (i === 3 ? 6 : 26), y - 30 + i * 20, o({stroke: C.dim, strokeWidth: 3})));
+    add(rc.linearPath([[x + 6, y + 36], [x + 16, y + 46], [x + 36, y + 22]], o({stroke: C.mint, strokeWidth: 5})));
+  }],
+  ["Voice", "Kokoro, offline", C.mint, (x, y) => {    // speaker + waves
+    add(rc.polygon([[x - 46, y - 16], [x - 26, y - 16], [x - 4, y - 38], [x - 4, y + 38], [x - 26, y + 16], [x - 46, y + 16]], o({stroke: C.mint, fill: C.mint, fillStyle: "hachure", hachureGap: 8})));
+    [18, 36].forEach(r => add(rc.arc(x + 4, y, r * 2, r * 2.4, -0.9, 0.9, false, o({stroke: C.mint}))));
+  }],
+  ["Drawings", "timed to the words", C.coral, (x, y) => {  // pencil over a sketch
+    add(rc.linearPath([[x - 50, y + 40], [x - 20, y - 10], [x + 4, y + 22], [x + 26, y - 4], [x + 50, y + 40]], o({stroke: C.ink, strokeWidth: 3})));
+    add(rc.polygon([[x + 8, y - 30], [x + 44, y - 66], [x + 58, y - 52], [x + 22, y - 16], [x + 4, y - 12]], o({stroke: C.coral, fill: C.coral, fillStyle: "hachure", hachureGap: 8})));
+  }],
+  ["Reel", "scroll it, learn it", C.amber, (x, y) => {    // phone with play
+    add(rc.rectangle(x - 34, y - 58, 68, 116, o({stroke: C.ink})));
+    add(rc.polygon([[x - 12, y - 18], [x + 18, y], [x - 12, y + 18]], o({stroke: C.amber, fill: C.amber, fillStyle: "solid"})));
+    add(rc.line(x - 10, y + 44, x + 10, y + 44, o({stroke: C.dim, strokeWidth: 3})));
+  }]
+];
+const X = i => 130 + i * 250, Y = 170;
+steps.forEach(([name, sub, col, icon], i) => {
+  add(rc.rectangle(X(i) - 100, 40, 200, 300, o({stroke: "#3a3f49", strokeWidth: 3, fill: "#15171c", fillStyle: "solid"})));
+  icon(X(i), Y);
+  text(X(i), 280, name, 40, col, "Kalam", 700);
+  text(X(i), 316, sub, 20, C.dim);
+  if (i < steps.length - 1) {
+    add(rc.line(X(i) + 108, Y, X(i) + 142, Y, o({stroke: C.dim})));
+    add(rc.polygon([[X(i) + 150, Y], [X(i) + 136, Y - 10], [X(i) + 136, Y + 10]], o({stroke: C.dim, fill: C.dim, fillStyle: "solid"})));
+  }
+});
+text(X(3), 380, "+ top 5 sources, found in parallel", 22, C.dim, "Kalam", 700);
+</script></body></html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- Source of assets/depth-and-side.gif. Open with ?t=<seconds> to see one moment;
+     assets/make/capture.sh screenshots every moment and joins them into the GIF. -->
+<html lang="en"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Inter:wght@600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/roughjs@4.6.6/bundled/rough.js"></script>
+<style>html,body{margin:0;background:#0c0d10}svg{display:block}</style></head>
+<body><svg id="s" width="1344" height="1110" viewBox="0 0 1344 1110"></svg>
+<script>
+const C = {ink: "#f3efe6", dim: "#9aa0aa", amber: "#ffb020", mint: "#7ee0b0", sky: "#7cc6ff", coral: "#ff6b57", bg: "#0c0d10"};
+const svg = document.getElementById("s"), NS = "http://www.w3.org/2000/svg";
+const t = +(new URLSearchParams(location.search).get("t") || 99);
+let seed = 1;
+const rc = () => rough.svg(svg);
+const o = x => ({roughness: 1.3, bowing: 1, strokeWidth: 3, seed: ++seed, ...x});
+const add = n => (svg.appendChild(n), n);
+function text(x, y, s, size, col, font = "Inter", weight = 600, anchor = "middle") {
+  const e = document.createElementNS(NS, "text");
+  Object.entries({x, y, fill: col, "font-size": size, "font-family": font, "font-weight": weight, "text-anchor": anchor}).forEach(([k, v]) => e.setAttribute(k, v));
+  e.textContent = s; return add(e);
+}
+const W = 246, H = 80, COL = [130, 446, 762, 1078], ROW = d => 120 + (d - 1) * 150;
+const cards = {
+  llm1: [0, 1, "How does an", "LLM work?"], llm2: [0, 2, "The key ideas", "inside an LLM"],
+  llm3: [0, 3, "The math", "under an LLM"], ctx3: [1, 3, "Why is the context", "window so hard?"],
+  llm4: [0, 4, "Inside a", "transformer"], llm5: [0, 5, "The deep end:", "looking inside"],
+  rl1: [2, 1, "What is reinforcement", "learning?"], rl2: [2, 2, "The key ideas", "of RL"],
+  rl3: [2, 3, "The math of RL", ""], rl4: [2, 4, "RL for chatbots", "and robots"],
+  mq1: [3, 1, "What is a", "message queue?"], mq2: [3, 2, "How LinkedIn", "built Kafka"],
+  mq3: [3, 3, "not made yet", "ask for it"]
+};
+const box = id => { const [c, d] = cards[id]; return {x: COL[c], y: ROW(d), cx: COL[c] + W / 2, cy: ROW(d) + H / 2}; };
+
+/* static: topics, depth labels, cards */
+text(COL[0] + (COL[1] + W - COL[0]) / 2, 78, "How LLMs work", 30, C.ink, "Kalam", 700);
+text(COL[2] + W / 2, 78, "Reinforcement learning", 30, C.ink, "Kalam", 700);
+text(COL[3] + W / 2, 78, "Message queues", 30, C.ink, "Kalam", 700);
+for (let d = 1; d <= 5; d++) { text(20, ROW(d) + 34, "DEPTH", 15, C.dim, "Inter", 800, "start"); text(20, ROW(d) + 68, String(d), 34, C.dim, "Inter", 800, "start"); }
+text(20, ROW(6) + 40, "6, 7…", 26, C.dim, "Inter", 800, "start");
+add(rc().rectangle(COL[0], ROW(6) - 10, COL[3] + W - COL[0], 70, o({stroke: C.dim, strokeLineDash: [10, 12], strokeWidth: 2})));
+text((COL[0] + COL[3] + W) / 2, ROW(6) + 35, "no ceiling: any topic can keep going deeper", 26, C.dim, "Kalam", 700);
+for (const [id, [c, d, a, b]] of Object.entries(cards)) {
+  const g = id === "mq3";
+  add(rc().rectangle(COL[c], ROW(d), W, H, o({stroke: g ? C.dim : "#5b616c", strokeLineDash: g ? [8, 10] : undefined, fill: g ? undefined : "#15171c", fillStyle: "solid"})));
+  text(COL[c] + W / 2, ROW(d) + (b ? 34 : 48), a, 21, g ? C.dim : C.ink);
+  if (b) text(COL[c] + W / 2, ROW(d) + 61, b, 21, g ? C.dim : C.ink);
+}
+
+/* the walk: start, then one move every 2.2 s */
+const KIND = {deeper: [C.amber, "↓ DEEPER", "one level further into the same topic"],
+              side: [C.sky, "→ SIDE", "another idea at the same depth"],
+              back: [C.mint, "↑ BACK", "one level out, to what it builds on"]};
+const moves = [["llm1", "llm2", "deeper"], ["llm2", "llm3", "deeper"], ["llm3", "ctx3", "side"],
+               ["ctx3", "rl3", "side", "side works across topics too"], ["rl3", "rl2", "back"],
+               ["rl2", "mq2", "side"], ["mq2", "mq3", "deeper", "not made yet? ask, and it's the next reel"]];
+const T0 = 1.4, STEP = 2.2, ARROW = 0.7;
+const k = Math.min(moves.length, Math.max(0, Math.floor((t - T0) / STEP) + 1));  // moves started
+function arrowPath(a, b) {
+  const A = box(a), B = box(b);
+  if (A.y === B.y) return [[A.x + W + 4, A.cy], [B.x - 6, B.cy]];             // sideways
+  return A.y < B.y ? [[A.cx, A.y + H + 4], [B.cx, B.y - 6]] : [[A.cx, A.y - 4], [B.cx, B.y + H + 6]];
+}
+for (let i = 0; i < k; i++) {
+  const [a, b, kind] = moves[i], col = KIND[kind][0], [[x1, y1], [x2, y2]] = arrowPath(a, b);
+  const q = i < k - 1 ? 1 : Math.min(1, (t - T0 - i * STEP) / ARROW);
+  const g = add(rc().line(x1, y1, x2, y2, o({stroke: col, strokeWidth: 6, roughness: 0.8})));
+  const ang = Math.atan2(y2 - y1, x2 - x1), hx = x1 + (x2 - x1) * q, hy = y1 + (y2 - y1) * q;
+  g.querySelectorAll("path").forEach(p => { const L = p.getTotalLength(); p.style.strokeDasharray = `${L} ${L}`; p.style.strokeDashoffset = L * (1 - q); });
+  if (q > 0.2) add(rc().polygon([[hx, hy], [hx - 22 * Math.cos(ang - 0.45), hy - 22 * Math.sin(ang - 0.45)], [hx - 22 * Math.cos(ang + 0.45), hy - 22 * Math.sin(ang + 0.45)]],
+    o({stroke: col, fill: col, fillStyle: "solid", roughness: 0.6})));
+  if (i < k - 1) g.style.opacity = 0.45;
+}
+/* where you are */
+const here = k ? (t - T0 - (k - 1) * STEP >= ARROW ? moves[k - 1][1] : moves[k - 1][0]) : "llm1", B = box(here);
+add(rc().rectangle(B.x - 9, B.y - 9, W + 18, H + 18, o({stroke: C.amber, strokeWidth: 5, roughness: 0.9})));
+text(B.x + W + 4, B.y - 14, "you", 22, C.amber, "Kalam", 700, "end");
+/* caption */
+const cur = k ? moves[k - 1] : null, [col, label, line] = cur ? KIND[cur[2]] : [C.amber, "DEPTH 1", "first contact: start here"];
+add(rc().rectangle(130, 1010, COL[3] + W - 130, 78, o({stroke: col, strokeWidth: 3, fill: "#15171c", fillStyle: "solid"})));
+text(160, 1061, label, 30, col, "Inter", 800, "start");
+text(160 + label.length * 21 + 34, 1061, (cur && cur[3]) || line, 32, C.ink, "Kalam", 700, "start");
+</script></body></html>
