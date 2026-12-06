@@ -46,8 +46,23 @@ builds on the one before. Each reel can take you three ways:
 | ← → | **Side** | Another idea at the **same** depth, in this topic or any other |
 | ↑ | **Back** | One level out, to what this reel builds on |
 
-There's **no ceiling**. If the next level doesn't exist yet, ask for it and it becomes
-the next reel. On the page, tap the depth badge or swipe sideways.
+There's **no ceiling**. Every reel ends with three suggested next reels: one level
+**deeper**, a **side** idea at the same depth, and a **new concept** the reel named but
+didn't explain. Tap Request and it becomes the next reel. On the page, tap the depth badge
+or swipe sideways to move.
+
+## 🗂️ Category, domain, topic
+
+Reels sort into three levels, so a growing library stays easy to browse:
+
+| Level | Example | What it is |
+|---|---|---|
+| **Category** | Tech, Science | The broad field |
+| **Domain** | LLMs, Robotics, System design | One area inside it. A reel has one or two: *LLM system design* is in LLMs and System design |
+| **Topic** | How LLMs work | One depth ladder inside a domain, depth 1 and up |
+
+Claude picks them for every new reel and reuses the names you already have. The menu
+filters by category and domain, and the graph shows which domains lead into which.
 
 ## 🔍 Inside one reel
 
@@ -64,7 +79,15 @@ Each line is drawn **at the second it is spoken**:
 <details>
 <summary><b>The full teardown, for builders</b></summary>
 
-**1. Script.** Claude writes one JSON object per scene:
+**1. Script.** Each reel's `src/<id>.json` says where it sits and what comes next:
+
+```js
+{"id": "llm-basics", "topic": "How LLMs work", "category": "Tech", "domains": ["LLMs"],
+ "depth": 1, "needs": [], "related": ["llm-key-ideas"],
+ "suggest": [{"kind": "deeper", "q": "How is an LLM trained, from raw text to chatbot?"}, ...]}
+```
+
+Then one JSON object per scene:
 
 ```json
 {"art": "b_next", "num": 1, "head": "It predicts the next word",
@@ -98,12 +121,14 @@ paints up to "now" and lights the subtitle words. Skipping, 2× speed and jumpin
 just work. `?at=<id>:<seconds>` renders any moment, which is how `gif.py` makes GIFs.
 `?still=<id>:<scene>` shows a scene's final frame, for `sheet.py`.
 
-**6. Depth.** Nothing is hard-coded. Back, deeper and side are computed from each reel's
-`depth`, `topic` and `needs`.
+**6. Depth and the graph.** Nothing is hard-coded. Back, deeper and side are computed
+from each reel's `depth`, `topic` and `needs`; the graph lays out domains, topics and
+depth from the same fields, with `needs` as arrows and `related` as dashed lines.
 
 **7. Phone queue.** Published as a Claude artifact, the page has a small database.
-Questions saved on your phone wait there until the next `/no-wasted-scroll` run on your
-computer builds them.
+Questions and requested suggestions saved on your phone wait there until the next
+`/no-wasted-scroll` run on your computer builds them. View counts and watch time live
+there too, so Statistics is the same on every device. Run locally, they stay in the browser.
 
 ```
 skills/no-wasted-scroll/
@@ -150,16 +175,24 @@ python3 -m http.server 8765 --directory reels
 Open http://localhost:8765, or ask Claude to publish the page as an artifact for your
 phone.
 
-| On the page | |
+The menu has three tabs:
+
+| Tab | |
 |---|---|
+| 🎞️ **Reels** | Search, then filter by category, domain, depth and new or viewed. Order by newest, related or learning path |
+| 🕸️ **Graph** | Every reel on one map: domains across, depth down. Arrows show what builds on what, dashed lines what's related. Tap a reel or a domain to see where it leads |
+| ⏱️ **Statistics** | Watch time by day, hour, domain and reel, plus a timeline of what you watched when. Only time with the voice playing counts |
+
+Inside a reel:
+
+| | |
+|---|---|
+| ⬅️ | **Menu** takes you back to where you came from, at the reel you left |
 | 🎚️ | 1× · 1.5× · 2× speed, subtitles on or off, tap a side to skip 5 s |
 | 🧭 | Concepts: ↑ back, ← → side, ↓ deeper |
 | 📚 | Top 5 sources for every reel, checked |
 | 💬 | Ask: save a question, and it becomes a future reel |
-| 💡 | At the end of every reel: three suggested next reels (deeper, side, new concept) to request in one tap |
-| 🔎 | Home: search, plus category (Tech, Science…), domain (LLMs, Robotics, System design…), depth and viewed filters |
-| 🕸️ | Graph: every reel on one map, domains across and depth down, with what each builds on, leads to, and which domains link |
-| ⏱️ | Statistics: your watch time by day, hour, topic and reel, and a timeline of what you watched when |
+| 💡 | At the end: three suggested next reels to request in one tap |
 
 ## 🌍 Languages
 
