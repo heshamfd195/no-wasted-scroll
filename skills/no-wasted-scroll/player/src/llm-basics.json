@@ -1,6 +1,10 @@
 {
   "id": "llm-basics",
   "topic": "How LLMs work",
+  "category": "Tech",
+  "domains": [
+    "LLMs"
+  ],
   "title": "How does an LLM work?",
   "date": "2026-12-05",
   "depth": 1,

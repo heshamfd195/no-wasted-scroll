@@ -68,10 +68,18 @@ topic that already has reels continues its ladder. Then carry on without waiting
 
 One `$REELS/src/<id>.json` per reel. Copy the shape of `$REELS/src/llm-basics.json`:
 
-- `id` `<topic-slug>-<part>` · `topic` (the exact string all its reels share) · `title` ·
+- `id` `<topic-slug>-<part>` · `topic` (the exact string all its reels share) · `category` ·
+  `domains` (see below) · `title` ·
   `date` today · `depth` · `tags` · `needs` [earlier reel ids] · `related` · `arts`
   "arts/<id>.js" · `cover` (scene index for the home card) · `keys` (caption words shown
   in amber) · optional `lang` and `voice`.
+- `category` and `domains` sort reels for the menu and the graph. A category is broad (Tech,
+  Science, Finance, Health, History…); a domain is a field inside it (LLMs, Machine learning,
+  Robotics, System design, Neuroscience…). Reuse the ones already in reels.json; add a new one
+  only when none fits. `domains` holds 1 or 2: the first is the reel's home, the same for every
+  reel of a topic, and `category` is the home domain's category; add a second only when the
+  reel is truly about that field too (LLM system design: `["LLMs", "System design"]`). `tags`
+  stay free words for search.
 - `scenes`: 6 to 9, each `{art, num?, head, say}`. Art names use a short prefix no other
   reel uses (every reel's drawings share one `ARTS` object, so a reused name replaces
   another reel's drawing; check reels.json first). Open with a hook (no `num`), then
@@ -159,6 +167,6 @@ script's language. Pick a font-safe language for drawing labels, or keep them sh
 Each reel: Menu button (back to the page you came from, at the reel you left), depth badge (tap: Concepts), speed 1×/1.5×/2×, CC subtitles, tap left or right
 to skip 5 s, swipe sideways for side concepts. Sheets: Concepts (↑ back, ← → side, ↓
 deeper), Sources (top 5), Ask, Scenes. Home: Requested reels (artifact only), search,
-topic, depth, order (newest, related, learning path) and viewed filters. Graph (menu tab, `#graph`): topics as columns, depth down, `needs` as solid arrows and `related` as dashed lines; tap a reel for what it builds on, leads to and relates to; dot fill is watch time. Statistics (menu tab, `#stats`): watch time, counted only while the voice plays, by day, hour, topic and reel, plus a timeline; saved with the view counts (`data/users/<uid>/<reel id>`: `count`, `secs`, `log`), or in localStorage outside Claude. Keys: space,
+category, domain (sections per domain, or per topic inside one domain), depth, order (newest, related, learning path) and viewed filters. Graph (menu tab, `#graph`): domains across, each holding its topics as columns, depth down; a domain chip lights every reel in it and lists the domains it links to; `needs` as solid arrows and `related` as dashed lines; tap a reel for what it builds on, leads to and relates to; dot fill is watch time. Statistics (menu tab, `#stats`): watch time, counted only while the voice plays, by day, hour, home domain and reel, plus a timeline; saved with the view counts (`data/users/<uid>/<reel id>`: `count`, `secs`, `log`), or in localStorage outside Claude. Keys: space,
 ← → scenes, `[` `]` side, `b` back, `c` subtitles, `s` speed. `?still=<id>:<scene>#<id>`
 shows a scene's final frame; `?at=<id>:<seconds>#<id>` shows any moment.

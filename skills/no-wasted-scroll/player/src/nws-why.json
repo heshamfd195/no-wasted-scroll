@@ -1,6 +1,10 @@
 {
   "id": "nws-why",
   "topic": "No Wasted Scroll",
+  "category": "Science",
+  "domains": [
+    "Learning"
+  ],
   "title": "Make your scroll count",
   "date": "2026-12-05",
   "depth": 1,
