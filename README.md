@@ -157,6 +157,7 @@ phone.
 | 📚 | Top 5 sources for every reel, checked |
 | 💬 | Ask: save a question, and it becomes a future reel |
 | 🔎 | Home: search, plus topic, depth and viewed filters |
+| ⏱️ | Statistics: your watch time by day, hour, topic and reel, and a timeline of what you watched when |
 
 ## 🌍 Languages
 

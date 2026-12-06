@@ -156,9 +156,9 @@ script's language. Pick a font-safe language for drawing labels, or keep them sh
 
 ## The page, for reference
 
-Each reel: depth badge (tap: Concepts), speed 1×/1.5×/2×, CC subtitles, tap left or right
+Each reel: Menu button (back to the page you came from, at the reel you left), depth badge (tap: Concepts), speed 1×/1.5×/2×, CC subtitles, tap left or right
 to skip 5 s, swipe sideways for side concepts. Sheets: Concepts (↑ back, ← → side, ↓
 deeper), Sources (top 5), Ask, Scenes. Home: Requested reels (artifact only), search,
-topic, depth, order (newest, related, learning path) and viewed filters. Keys: space,
+topic, depth, order (newest, related, learning path) and viewed filters. Statistics (menu tab, `#stats`): watch time, counted only while the voice plays, by day, hour, topic and reel, plus a timeline; saved with the view counts (`data/users/<uid>/<reel id>`: `count`, `secs`, `log`), or in localStorage outside Claude. Keys: space,
 ← → scenes, `[` `]` side, `b` back, `c` subtitles, `s` speed. `?still=<id>:<scene>#<id>`
 shows a scene's final frame; `?at=<id>:<seconds>#<id>` shows any moment.
