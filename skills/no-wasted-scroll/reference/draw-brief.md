@@ -40,6 +40,13 @@ Rules:
   drawing per scene, consistent colour meaning (amber = key idea, mint = good/right,
   coral = bad/wrong, sky = parts/things, dim = support). Hand-drawn feel, no clutter,
   nothing overlapping.
+- Never put text on a hachure fill: a box that holds a label gets an outline only. Keep
+  hachure for shapes with no text. Leave a clear gap between a big number or year and
+  the word after it, and don't put a cross mark right after a number (it reads as "×");
+  write "wrong" instead.
+- A scene's still (sheet.py, `?still=`) calls every `A.tick` at 5.2 s, so anything animated
+  with `A.tick` (counters, growing bars, moving dots) must already look finished or
+  sensible at 5.2 s.
 - Draw the concrete things the narration names as simple sketches built from the
   primitives, not just labelled boxes. Show equations term by term as spoken, with a small
   worked example whose numbers you compute correctly.
