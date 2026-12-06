@@ -18,6 +18,20 @@
   "related": [
     "llm-basics"
   ],
+  "suggest": [
+    {
+      "kind": "deeper",
+      "q": "How does spaced repetition help you remember?"
+    },
+    {
+      "kind": "side",
+      "q": "What is active recall?"
+    },
+    {
+      "kind": "new",
+      "q": "What is dual coding?"
+    }
+  ],
   "arts": "arts/nws-why.js",
   "cover": 2,
   "keys": [

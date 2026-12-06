@@ -156,6 +156,7 @@ phone.
 | 🧭 | Concepts: ↑ back, ← → side, ↓ deeper |
 | 📚 | Top 5 sources for every reel, checked |
 | 💬 | Ask: save a question, and it becomes a future reel |
+| 💡 | At the end of every reel: three suggested next reels (deeper, side, new concept) to request in one tap |
 | 🔎 | Home: search, plus category (Tech, Science…), domain (LLMs, Robotics, System design…), depth and viewed filters |
 | 🕸️ | Graph: every reel on one map, domains across and depth down, with what each builds on, leads to, and which domains link |
 | ⏱️ | Statistics: your watch time by day, hour, topic and reel, and a timeline of what you watched when |

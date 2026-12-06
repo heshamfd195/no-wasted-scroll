@@ -41,7 +41,9 @@ optional.
 If the page runs as a Claude artifact (the config's `artifact`, see step 7) it has a database: questions the user
 saved on the page (the **Requested reels** box on home, or Ask inside a reel) wait in
 collection `questions` (`text`, `at`, `status` waiting|made, `reel` asked on, "" for a new
-idea). Read them first with `db_list` (the artifacts server's db tools; load them with
+idea; `kind` deeper|side|new when it was one of a reel's suggestions: deeper is the next
+depth of that reel's topic with `needs` [reel], side is the same depth with `related`
+[reel], new is a concept that reel named, at the depth it needs, also `related` [reel]). Read them first with `db_list` (the artifacts server's db tools; load them with
 ToolSearch if they are deferred), say how many are waiting, and ask in
 one AskUserQuestion: "Build the waiting questions first?" · "Pick some" · "Only my new
 idea". Say what this run targets and what stays waiting. Locally there is no queue: skip this.
@@ -73,6 +75,10 @@ One `$REELS/src/<id>.json` per reel. Copy the shape of `$REELS/src/llm-basics.js
   `date` today · `depth` · `tags` · `needs` [earlier reel ids] · `related` · `arts`
   "arts/<id>.js" · `cover` (scene index for the home card) · `keys` (caption words shown
   in amber) · optional `lang` and `voice`.
+- `suggest`: 3 next reels to request, shown at the end of the reel and in Concepts, each
+  `{kind, q}`: one `deeper` (the next level of this topic), one `side` (another branch at
+  this depth, any topic) and one `new` (a concept this reel names but does not explain).
+  Write `q` as a reel title question, and never suggest what an existing reel answers.
 - `category` and `domains` sort reels for the menu and the graph. A category is broad (Tech,
   Science, Finance, Health, History…); a domain is a field inside it (LLMs, Machine learning,
   Robotics, System design, Neuroscience…). Reuse the ones already in reels.json; add a new one

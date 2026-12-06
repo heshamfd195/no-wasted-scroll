@@ -51,6 +51,15 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .big p{margin:0;font:700 4.4cqw/1.2 Inter}
 .big .pre,.big .pre div{background:none;backdrop-filter:none;padding:0;gap:1cqw}
 .big .acts{display:flex;gap:3cqw;pointer-events:auto}
+.big .endv{pointer-events:auto;gap:2.6cqw;width:84cqw;max-height:88%;overflow:auto;box-sizing:border-box;padding:5cqw}
+.big .endh{font:700 3.2cqw/1.3 Inter;color:var(--dim);margin-top:1.4cqw}
+.big .endv .acts{background:none;padding:0;backdrop-filter:none;flex-wrap:wrap;justify-content:center}
+.sug{list-style:none;margin:0;padding:0;display:grid;gap:2cqw;width:100%;text-align:left;pointer-events:auto}
+.sug li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.8cqw 3cqw;align-items:center;background:#15171c;border:1px solid var(--line);border-radius:3cqw;padding:2.4cqw 3cqw}
+.sug small{grid-column:1;font:800 2.7cqw/1.2 Inter;color:var(--amber)}
+.sug span{grid-column:1;font:600 3.5cqw/1.3 Inter;color:var(--ink)}
+.sug button{grid-column:2;grid-row:1/span 2;font:700 3.2cqw/1 Inter;padding:2.4cqw 3.6cqw;border-radius:6cqw;border:0;cursor:pointer;min-height:40px;white-space:nowrap}
+.sug button:disabled{opacity:.75;cursor:default}
 .big .acts button{font:700 3.8cqw/1 Inter;padding:3.4cqw 5cqw;border-radius:8cqw;border:0;cursor:pointer;min-height:44px}
 .pri{background:var(--amber);color:#111}.sec{background:#2a2d35;color:var(--ink)}
 button:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
@@ -574,6 +583,32 @@ function Reel(data, slot, db, ctx) {
   }
   pS.appendChild(list);
 
+  /* suggested next reels: Claude's ideas to go deeper, sideways, or into a new concept this reel names */
+  const SUG = (data.suggest || []).filter(x => x && x.q), KIND = {deeper: "Go deeper", side: "Side idea", new: "New concept"};
+  const asked = {}, sugLists = [];
+  const sugList = () => { const ul = h("ul", "sug"); sugLists.push(ul); drawSug(ul); return ul; };
+  function drawSug(ul) {
+    ul.replaceChildren(...SUG.map(x => {
+      const li = h("li"), d = asked[x.q.toLowerCase()], made = d && [].concat(d.made || []).find(id => ctx.title(id));
+      li.append(h("small", null, KIND[x.kind] || "Idea"), h("span", null, x.q));
+      const b = h("button", made || !d ? "pri" : "sec", made ? "Watch it" : d ? "Requested ✓" : "Request");
+      if (made) b.onclick = e => { e.stopPropagation(); closeSheet(); ctx.open(made); };
+      else if (d || !db) { b.disabled = true; if (!db) b.title = "Requests save when this page runs as a Claude artifact"; }
+      else b.onclick = e => { e.stopPropagation(); requestSug(x, b); };
+      li.appendChild(b); return li;
+    }));
+  }
+  async function requestSug(x, b) {
+    b.disabled = true; b.textContent = "Saving…";
+    const now = new Date(), p = n => String(n).padStart(2, "0");
+    const at = `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}`;
+    try {
+      await db.collection("questions").add({reel: data.id, topic: data.topic, scene: "suggested", kind: x.kind, text: x.q, at, status: "waiting"});
+      asked[x.q.toLowerCase()] = {status: "waiting"}; sugLists.forEach(drawSug);
+    } catch (e) { b.disabled = false; b.textContent = "Try again"; }
+  }
+  let endSug = null;
+
   /* concepts: back one level, deeper, and side concepts at the same depth */
   const nav = ctx.nav(data.id), go = id => { closeSheet(); ctx.open(id); };
   const navBtn = (cls, label, r, arrow, none = "nothing here yet") => {
@@ -585,13 +620,17 @@ function Reel(data, slot, db, ctx) {
   };
   const grid = h("div", "nav");
   const here = h("button", "here"); here.append(h("small", null, `YOU ARE HERE · DEPTH ${data.depth || 1}`), h("strong", null, data.title)); here.disabled = true;
-  grid.append(navBtn("up", nav.back ? `↑ BACK CONCEPT · DEPTH ${nav.back.depth}` : "↑ BACK CONCEPT", nav.back, 1, "This is the first level of this topic"), here, navBtn("left", "← SIDE CONCEPT", nav.left, 1, "Leftmost at this depth"), navBtn("right", "SIDE CONCEPT →", nav.right, 1, "Rightmost at this depth"), navBtn("down", nav.deeper ? `↓ DEEPER · DEPTH ${nav.deeper.depth}` : "↓ DEEPER", nav.deeper, 1, "Not made yet: ask for it in Ask"));
+  grid.append(navBtn("up", nav.back ? `↑ BACK CONCEPT · DEPTH ${nav.back.depth}` : "↑ BACK CONCEPT", nav.back, 1, "This is the first level of this topic"), here, navBtn("left", "← SIDE CONCEPT", nav.left, 1, "Leftmost at this depth"), navBtn("right", "SIDE CONCEPT →", nav.right, 1, "Rightmost at this depth"), navBtn("down", nav.deeper ? `↓ DEEPER · DEPTH ${nav.deeper.depth}` : "↓ DEEPER", nav.deeper, 1, SUG.length ? "Not made yet: request one below" : "Not made yet: ask for it in Ask"));
   pC.append(h("p", "status", "Back goes one level out. Side concepts sit at the same depth; swipe left or right on a reel to move sideways."), grid);
   if (nav.row.length > 1) {
     pC.appendChild(h("p", "status", `Every concept at depth ${data.depth || 1}, leftmost to rightmost`));
     const rd = h("div", "rowd");
     nav.row.forEach(r => { const b = h("button", null, r.title); b.setAttribute("aria-current", r.id === data.id); if (r.id !== data.id) b.onclick = () => go(r.id); rd.appendChild(b); });
     pC.appendChild(rd);
+  }
+  if (SUG.length) {
+    pC.appendChild(h("p", "status", db ? "Suggested next reels. Request one and Claude makes it on the next run." : "Suggested next reels. Requests save when this page runs as a Claude artifact; here, ask Claude with /no-wasted-scroll."));
+    pC.appendChild(sugList());
   }
   this.goSide = dir => { const r = dir < 0 ? nav.left : nav.right; if (r) { pause(); ctx.open(r.id); } };
   this.goBack = () => { if (nav.back) { pause(); ctx.open(nav.back.id); } };
@@ -636,7 +675,9 @@ function Reel(data, slot, db, ctx) {
     const timer = setTimeout(() => { status.textContent = "Questions can't be reached yet."; }, 10000);
     db.collection("questions").where("reel", "==", data.id).onSnapshot(snap => {
       if (!snap.metadata.fromCache) { clearTimeout(timer); if (status.textContent.startsWith("Questions")) status.textContent = ""; }
-      renderQs(snap.docs.map(d => d.data()).sort((a, b) => String(b.at).localeCompare(String(a.at))));
+      const docs = snap.docs.map(d => d.data());
+      docs.forEach(d => { if (d.text) asked[String(d.text).toLowerCase()] = d; }); sugLists.forEach(drawSug);
+      renderQs(docs.sort((a, b) => String(b.at).localeCompare(String(a.at))));
     }, () => { clearTimeout(timer); status.textContent = "Questions can't be loaded here."; });
     save.onclick = async () => {
       const text = ta.value.trim(); if (!text) { ta.focus(); return; }
@@ -700,8 +741,12 @@ function Reel(data, slot, db, ctx) {
     const acts = h("div", "acts"), r = h("button", "sec", "Replay"), q = h("button", "sec", "Ask");
     r.onclick = () => { seek(0); play(); }; q.onclick = () => openSheet("ask");
     acts.append(r, q);
-    if (ctx.hasNext(this)) { const n = h("button", "pri", "Next reel"); n.onclick = () => ctx.next(this); acts.append(n); }
-    showBig("Your question can be the next reel", "replay", acts);
+    if (nav.deeper) { const g = h("button", "pri", "Go deeper"); g.onclick = () => ctx.open(nav.deeper.id); acts.append(g); }
+    else if (ctx.hasNext(this)) { const n = h("button", "pri", "Next reel"); n.onclick = () => ctx.next(this); acts.append(n); }
+    if (!SUG.length) return showBig("Your question can be the next reel", "replay", acts);
+    const d = h("div", "endv");
+    d.append(h("p", null, nav.deeper ? "What next?" : "That's the deepest reel here so far"), acts, h("small", "endh", db ? "Or request a new reel" : "Ideas for the next reel. Requests work on the phone page; here, ask Claude with /no-wasted-scroll"), endSug ||= sugList());
+    big.replaceChildren(d);
   };
   const skipL = h("div", "skip l"), skipR = h("div", "skip r"); stage.append(skipL, skipR);
   let skipAcc = 0, skipT = 0;

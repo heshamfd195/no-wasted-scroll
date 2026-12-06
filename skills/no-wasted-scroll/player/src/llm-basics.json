@@ -18,6 +18,20 @@
   "related": [
     "llm-key-ideas"
   ],
+  "suggest": [
+    {
+      "kind": "deeper",
+      "q": "How is an LLM trained, from raw text to chatbot?"
+    },
+    {
+      "kind": "side",
+      "q": "How does a chatbot remember the conversation?"
+    },
+    {
+      "kind": "new",
+      "q": "What is a token, exactly?"
+    }
+  ],
   "arts": "arts/llm-basics.js",
   "cover": 1,
   "keys": [
