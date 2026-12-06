@@ -508,14 +508,22 @@ function Reel(data, slot, db, ctx) {
   const stage = h("div", "stage"); slot.appendChild(stage);
   const svg = el("svg", {class: "art", viewBox: "0 0 1080 1920", "aria-hidden": "true"}, stage);
   stage.appendChild(h("div", "grain"));
-  const scenes = S.map((s, i) => {
+  /* A reel builds its drawings and loads its voice only when you get near it: building all of them at
+     once ran the Claude iPhone app's web view out of memory, and it reloaded back to the menu. */
+  let scenes = null;
+  const build = () => scenes ||= S.map((s, i) => {
     const g = el("g", {style: "visibility:hidden"}, svg);
     const A = Art(g, i * 100);
     (ARTS[s.art] || (() => {}))(A);
+    measure(A.items);
     return {g, A, s};
   });
   const audio = new Audio(); audio.preload = "auto";
-  fetch(data.audio).then(r => r.blob()).then(b => { audio.src = URL.createObjectURL(b); }).catch(() => { audio.src = data.audio; });
+  let audioAsked = false;
+  const loadAudio = () => {
+    if (audioAsked) return; audioAsked = true;
+    fetch(data.audio).then(r => r.blob()).then(b => { if (!audio.src) audio.src = URL.createObjectURL(b); }).catch(() => { if (!audio.src) audio.src = data.audio; });
+  };
   const top = h("div", "top"), bars = h("div", "bars");
   const fills = S.map((s, i) => {
     const b = h("button"); b.style.setProperty("--w", s.dur + 0.45); b.setAttribute("aria-label", `Scene ${i + 1}: ${s.head}`);
@@ -692,7 +700,6 @@ function Reel(data, slot, db, ctx) {
 
   /* playback */
   let cur = -1, raf = 0, phrase = -1, started = false;
-  scenes.forEach(sc => measure(sc.A.items));
   const sceneAt = t => { let i = 0; for (let k = 0; k < S.length; k++) if (t >= S[k].start - 0.2) i = k; return i; };
   function setHead(i) {
     const s = S[i]; head.replaceChildren();
@@ -711,6 +718,7 @@ function Reel(data, slot, db, ctx) {
     for (let j = 0; j < words.length; j++) words[j].classList.toggle("on", j < lit);
   }
   function render(t) {
+    build();
     const i = sceneAt(t);
     if (i !== cur) { scenes.forEach((sc, k) => sc.g.style.visibility = k === i ? "visible" : "hidden"); cur = i; setHead(i); }
     const sc = scenes[i], ts = t - sc.s.start;
@@ -726,6 +734,8 @@ function Reel(data, slot, db, ctx) {
   function play() {
     closeSheet(); big.replaceChildren();
     if (audio.ended || audio.currentTime >= total - 0.3) audio.currentTime = 0;
+    /* tapped before the voice arrived: play straight from the file, inside the tap */
+    if (!audio.src) { audioAsked = true; audio.src = data.audio; }
     audio.playbackRate = ctx.prefs.rate;
     audio.play().then(() => { started = true; ctx.unlock(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); })
       .catch(() => showBig("Tap to play", "play"));
@@ -801,8 +811,8 @@ function Reel(data, slot, db, ctx) {
   };
   this.data = data;
   this.at = t => { render(Math.max(0, Math.min(total, t))); big.replaceChildren(); };  /* ?at=<id>:<seconds>, for GIFs */
-  this.still = i => { cur = i; scenes.forEach((sc, k) => sc.g.style.visibility = k === i ? "visible" : "hidden"); setHead(i); paint(scenes[i].A.items, 999); scenes[i].A.ticks.forEach(fn => fn(5.2)); big.replaceChildren(); };
-  frame();
+  this.still = i => { build(); cur = i; scenes.forEach((sc, k) => sc.g.style.visibility = k === i ? "visible" : "hidden"); setHead(i); paint(scenes[i].A.items, 999); scenes[i].A.ticks.forEach(fn => fn(5.2)); big.replaceChildren(); };
+  this.wake = () => { loadAudio(); if (!scenes) frame(); };
   const intro = () => {
     const need = (data.needs || []).filter(id => ctx.title(id));
     if (!need.length) return showBig(`Tap to play · ${fmt(total)}`, "play");
@@ -1010,6 +1020,8 @@ async function main() {
     } else p.pause();
   }), {threshold: [0.6]});
   Object.values(players).forEach(p => io.observe(p.slot));
+  const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) players[e.target.id].wake(); }), {rootMargin: "100% 0px"});
+  Object.values(players).forEach(p => near.observe(p.slot));
 
   /* home */
   const ctl = h("div", "ctl"), grid = h("div", "grid");
@@ -1446,6 +1458,7 @@ async function main() {
     if (!shown.some(r => r.id === id)) { filter = "all"; cat = "all"; dom = "all"; depth = "all"; query = ""; search.value = ""; refresh(); }
     feed.replaceChildren(...shown.map(r => players[r.id].slot));
     home.hidden = true; feed.hidden = false;
+    players[id].wake();
     players[id].slot.scrollIntoView();
     active = players[id]; last = id;
     if (unlocked) players[id].play();
