@@ -897,8 +897,10 @@ function addTime(rec, at, sec) {
 async function viewStore(onChange) {
   const views = {}, times = {};
   try {
-    const db = await window.claude?.use?.("db"), user = await window.claude?.use?.("user");
-    const uid = db && user ? await user.id() : null;
+    /* signed out, the host never answers: give up after 5 s and keep counts in this browser */
+    const within = p => Promise.race([Promise.resolve(p), new Promise(r => setTimeout(() => r(null), 5000))]);
+    const db = await within(window.claude?.use?.("db")), user = db && await within(window.claude?.use?.("user"));
+    const uid = db && user ? await within(user.id()) : null;
     if (uid) {
       const col = db.collection(`data/users/${uid}`);
       const save = async id => {
@@ -989,9 +991,9 @@ async function main() {
     prefs,
     setPref: (k, v) => { prefs[k] = v; try { localStorage.setItem("reelPrefs", JSON.stringify(prefs)); } catch (e) {} Object.values(players).forEach(p => p.applyPrefs()); },
     nav: navOf,
-    home: () => { location.hash = from; },
+    home: () => go(from),
     track: (id, at, sec) => { if (sec >= 1 && sec < 3600) store.track(id, at, sec); },
-    open: id => { location.hash = id; },
+    open: id => go(id),
     title: id => reels.find(r => r.id === id)?.title,
     unlock: () => { unlocked = true; },
     viewed: id => { last = id; store.bump(id); },
@@ -1029,7 +1031,7 @@ async function main() {
   [["all", "Any"], ...depths.map(d => [String(d), String(d)])].forEach(([k, t]) => { const b = h("button", null, t); b.dataset.k = k; b.onclick = () => { depth = k; refresh(); }; segD.appendChild(b); });
   const row = (name, seg) => { const d = h("div", "row"); d.append(h("span", "lbl", name), seg); return d; };
   ctl.append(search, row("Category", segC), row("Domain", segT), row("Depth", segD), row("Order", segM), row("Show", segF));
-  const req = requests(store.db, reels, id => { location.hash = id; });
+  const req = requests(store.db, reels, id => go(id));
   home.append(req, ctl, grid);
 
   const cards = {};
@@ -1045,7 +1047,7 @@ async function main() {
     c.append(th, h("b", null, r.title), h("small", null, `${domsOf(r).join(" + ")} · ${r.topic}`));
     const nd = (r.needs || []).map(id => reels.find(x => x.id === id)?.title).filter(Boolean);
     if (nd.length) c.appendChild(h("small", "need", `After: ${nd.join(", ")}`));
-    c.onclick = () => { location.hash = r.id; };
+    c.onclick = () => { go(r.id); };
     cards[r.id] = {c, fl};
   }
 
@@ -1175,7 +1177,7 @@ async function main() {
     Object.values(byR).sort((a, b) => b.sec - a.sec).slice(0, 60).forEach(x => {
       const tr = h("tr"), name = h("td"); name.append(h("strong", null, x.r.title), h("small", null, `${x.r.topic} · depth ${x.r.depth || 1}`));
       tr.append(name, h("td", "n", dur(x.sec)), h("td", "n wide", String(x.n)), h("td", "n", String(count(x.r.id))), h("td", "n wide", `${dayName(x.last)}, ${clock(x.last)}`));
-      tr.tabIndex = 0; tr.onclick = () => { location.hash = x.r.id; }; tr.onkeydown = e => { if (e.key === "Enter") location.hash = x.r.id; };
+      tr.tabIndex = 0; tr.onclick = () => { go(x.r.id); }; tr.onkeydown = e => { if (e.key === "Enter") go(x.r.id); };
       body.appendChild(tr);
     });
     tb.append(th, body); rp.appendChild(tb); out.push(rp);
@@ -1186,7 +1188,7 @@ async function main() {
       const d = dayName(e.at); if (d !== day) { day = d; tl.appendChild(h("h4", null, d)); }
       const b = h("button"), t = h("time", null, clock(e.at)), mid = h("span");
       mid.append(h("span", null, e.r.title), h("small", null, e.r.topic));
-      b.append(t, mid, h("span", "d", dur(e.sec))); b.onclick = () => { location.hash = e.r.id; };
+      b.append(t, mid, h("span", "d", dur(e.sec))); b.onclick = () => { go(e.r.id); };
       tl.appendChild(b);
     });
     if (inR.length > 80) tl.appendChild(h("p", "note", `The ${inR.length - 80} older ones are counted above.`));
@@ -1391,7 +1393,7 @@ async function main() {
     } else {
       const s = store.times[r.id]?.secs || 0, v = count(r.id);
       out.push(h("h3", null, r.title), h("p", "gm", `${domsOf(r).join(" + ")} · ${r.topic} · depth ${r.depth || 1} · ${s ? dur(s) + " watched" : v ? "seen" : "not watched yet"}${v ? ` · ${v} view${v > 1 ? "s" : ""}` : ""}`));
-      const w = h("button", "pri", "Watch this reel"); w.onclick = () => { location.hash = r.id; }; out.push(w);
+      const w = h("button", "pri", "Watch this reel"); w.onclick = () => { go(r.id); }; out.push(w);
       const ins = adj[r.id].filter(e => e.kind === "needs" && e.b === r.id).map(e => e.a);
       const outs = adj[r.id].filter(e => e.kind === "needs" && e.a === r.id).map(e => e.b);
       const rel = adj[r.id].filter(e => e.kind === "related").map(e => other(e, r.id));
@@ -1409,8 +1411,21 @@ async function main() {
     gPaint();
   }
 
-  function route() {
-    const id = location.hash.slice(1);
+  /* Move by calling go(), never by setting location.hash: the Claude app syncs the hash with its own
+     address and can push an old or empty one back, which used to bounce a reel straight to the menu.
+     The hash only mirrors where you are (for links), set without a navigation. */
+  let view = "", goneAt = 0;
+  const valid = id => id === "home" || id === "stats" || id === "graph" || !!players[id];
+  function go(id) {
+    if (!valid(id)) id = "home";
+    goneAt = Date.now();
+    if (location.hash.slice(1) !== id) try { history.replaceState(null, "", "#" + id); } catch (e) {}
+    route(id);
+  }
+  document.querySelectorAll(".menu a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); go(a.getAttribute("href").slice(1)); }));
+  function route(want) {
+    const id = want ?? location.hash.slice(1);
+    view = valid(id) ? id : "home";
     tip.hidden = true;
     if (!players[id]) {
       Object.values(players).forEach(p => p.pause());
@@ -1436,7 +1451,12 @@ async function main() {
     if (unlocked) players[id].play();
   }
   ready = true;
-  addEventListener("hashchange", route);
+  addEventListener("hashchange", () => {
+    const id = location.hash.slice(1);
+    /* only a real, different place counts; an empty or echoed hash right after a move is the host syncing */
+    if (!id || id === view || !valid(id) || Date.now() - goneAt < 2000) return;
+    route(id);
+  });
   addEventListener("keydown", e => {
     if (feed.hidden || !active) return;
     if (e.key === "Escape") return ctx.home();
