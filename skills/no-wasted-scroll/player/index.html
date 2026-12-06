@@ -681,9 +681,9 @@ function Reel(data, slot, db, ctx) {
   if (!db) { save.disabled = true; status.textContent = "Saving questions works when this page runs as a Claude artifact. Here, ask Claude: /no-wasted-scroll followed by your question."; renderQs([]); }
   else {
     const timer = setTimeout(() => { status.textContent = "Questions can't be reached yet."; }, 10000);
-    db.collection("questions").where("reel", "==", data.id).onSnapshot(snap => {
-      if (!snap.metadata.fromCache) { clearTimeout(timer); if (status.textContent.startsWith("Questions")) status.textContent = ""; }
-      const docs = snap.docs.map(d => d.data());
+    ctx.qs.on((all, live) => {
+      if (live) { clearTimeout(timer); if (status.textContent.startsWith("Questions")) status.textContent = ""; }
+      const docs = all.filter(d => d.reel === data.id);
       docs.forEach(d => { if (d.text) asked[String(d.text).toLowerCase()] = d; }); sugLists.forEach(drawSug);
       renderQs(docs.sort((a, b) => String(b.at).localeCompare(String(a.at))));
     }, () => { clearTimeout(timer); status.textContent = "Questions can't be loaded here."; });
@@ -849,7 +849,33 @@ const Dict = (() => {
 })();
 
 /* ---------- requested reels: every saved question, waiting or made ---------- */
-function requests(db, reels, open) {
+/* One live feed of the questions list for the whole page. Every reel used to open its own, 60 and more,
+   and the host stopped answering the later ones, so Requested reels stayed at 0. Reconnects like the
+   watch-time feed: after an error, back online, or back on screen after 30 s away. */
+function questionsFeed(db) {
+  const fns = []; let docs = null, live = false, unsub = null, resubT = 0, hiddenAt = 0;
+  const sub = () => {
+    clearTimeout(resubT);
+    try { typeof unsub === "function" ? unsub() : unsub?.unsubscribe?.(); } catch (e) {}
+    try {
+      unsub = db.collection("questions").onSnapshot(snap => {
+        docs = snap.docs.map(d => d.data()); live ||= !snap.metadata?.fromCache;
+        fns.forEach(f => f.ok(docs, live));
+      }, e => { fns.forEach(f => f.err?.(e)); resubT = setTimeout(sub, 5000); });
+    } catch (e) { resubT = setTimeout(sub, 5000); }
+  };
+  if (db) {
+    sub();
+    addEventListener("online", sub);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > 30000) sub();
+    });
+  }
+  return {on(ok, err) { const f = {ok, err}; fns.push(f); if (docs) ok(docs, live); }};
+}
+
+function requests(db, reels, open, qs) {
   const box = h("details", "req"), sum = h("summary"), body = h("div", "ask");
   const title = id => reels.find(r => r.id === id)?.title;
   box.append(sum, body);
@@ -881,7 +907,9 @@ function requests(db, reels, open) {
   };
   render([]);
   if (!db) { box.hidden = true; return box; }  /* only as a Claude artifact, where the page has a database */
-  db.collection("questions").onSnapshot(snap => render(snap.docs.map(d => d.data())), () => { status.textContent = "Requests can't be loaded here."; });
+  const timer = setTimeout(() => { status.textContent = "Requests can't be reached yet."; }, 10000);
+  qs.on((docs, live) => { if (live) { clearTimeout(timer); if (status.textContent.startsWith("Requests")) status.textContent = ""; } render(docs); },
+    () => { status.textContent = "Requests can't be loaded right now. Trying again…"; });
   save.onclick = async () => {
     const text = ta.value.trim(); if (!text) { ta.focus(); return; }
     save.disabled = true; status.textContent = "Saving…";
@@ -1039,6 +1067,7 @@ async function main() {
     return {back, deeper, row, left: row[i - 1] || null, right: row[i + 1] || null};
   };
   const ctx = {
+    qs: questionsFeed(store.db),
     prefs,
     setPref: (k, v) => { prefs[k] = v; try { localStorage.setItem("reelPrefs", JSON.stringify(prefs)); } catch (e) {} Object.values(players).forEach(p => p.applyPrefs()); },
     nav: navOf,
@@ -1084,7 +1113,7 @@ async function main() {
   [["all", "Any"], ...depths.map(d => [String(d), String(d)])].forEach(([k, t]) => { const b = h("button", null, t); b.dataset.k = k; b.onclick = () => { depth = k; refresh(); }; segD.appendChild(b); });
   const row = (name, seg) => { const d = h("div", "row"); d.append(h("span", "lbl", name), seg); return d; };
   ctl.append(search, row("Category", segC), row("Domain", segT), row("Depth", segD), row("Order", segM), row("Show", segF));
-  const req = requests(store.db, reels, id => go(id));
+  const req = requests(store.db, reels, id => go(id), ctx.qs);
   home.append(req, ctl, grid);
 
   const cards = {};
