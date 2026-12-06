@@ -913,14 +913,55 @@ async function viewStore(onChange) {
     const uid = db && user ? await within(user.id()) : null;
     if (uid) {
       const col = db.collection(`data/users/${uid}`);
-      const save = async id => {
-        const t = times[id] || {};
-        try { await col.doc(id).set({count: views[id] || 0, secs: Math.round((t.secs || 0) * 10) / 10, log: t.log || [], last: new Date().toLocaleString()}); } catch (e) {}
+      /* Network switches (Wi-Fi to mobile data, a tunnel, the phone asleep) drop saves and the live feed.
+         Every change waits in `pend`, kept in this browser until the database takes it, so nothing is
+         lost; the live feed reconnects after an error, when the phone is back online or back on screen. */
+      const PK = `nwsPending:${uid}`, pend = {};
+      try { Object.assign(pend, JSON.parse(localStorage.getItem(PK) || "{}")); } catch (e) {}
+      const keepPend = () => { try { localStorage.setItem(PK, JSON.stringify(pend)); } catch (e) {} };
+      const fromDoc = (id, x) => { views[id] = x.count || 0; times[id] = {secs: x.secs || 0, log: x.log || []}; };
+      for (const id in pend) fromDoc(id, pend[id]);
+      let flushing = false, wait = 0, retryT = 0;
+      const flush = async () => {
+        if (flushing) return; flushing = true; clearTimeout(retryT);
+        try {
+          let id;
+          while ((id = Object.keys(pend)[0])) {  /* a change made mid-save is sent on the next pass */
+            const doc = pend[id];
+            /* offline, a save can hang instead of failing: count 15 s as a failure */
+            await Promise.race([col.doc(id).set(doc), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 15000))]);
+            if (pend[id] === doc) { delete pend[id]; keepPend(); }
+          }
+          wait = 0;
+        } catch (e) {
+          wait = Math.min(60000, wait ? wait * 2 : 4000);
+          retryT = setTimeout(flush, wait);
+        } finally { flushing = false; }
       };
-      col.onSnapshot(snap => {
-        snap.docs.forEach(d => { const x = d.data(); views[d.id] = x.count || 0; times[d.id] = {secs: x.secs || 0, log: x.log || []}; });
-        onChange();
-      }, () => {});
+      const save = id => {
+        const t = times[id] || {};
+        pend[id] = {count: views[id] || 0, secs: Math.round((t.secs || 0) * 10) / 10, log: t.log || [], last: new Date().toLocaleString()};
+        keepPend(); flush();
+      };
+      let unsub = null, resubT = 0, hiddenAt = 0;
+      const sub = () => {
+        clearTimeout(resubT);
+        try { typeof unsub === "function" ? unsub() : unsub?.unsubscribe?.(); } catch (e) {}
+        try {
+          unsub = col.onSnapshot(snap => {
+            /* a change still waiting to be saved is newer than what the database holds */
+            snap.docs.forEach(d => { if (!pend[d.id]) fromDoc(d.id, d.data()); });
+            onChange();
+          }, () => { resubT = setTimeout(sub, 5000); });
+        } catch (e) { resubT = setTimeout(sub, 5000); }
+      };
+      sub(); flush();
+      addEventListener("online", () => { sub(); flush(); });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { hiddenAt = Date.now(); return; }
+        if (hiddenAt && Date.now() - hiddenAt > 30000) sub();
+        flush();
+      });
       return {views, times, db,
         bump(id) { views[id] = (views[id] || 0) + 1; onChange(); save(id); },
         track(id, at, sec) { addTime(times[id] ||= {}, at, sec); onChange(); save(id); }};
